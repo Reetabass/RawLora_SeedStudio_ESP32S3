@@ -1,0 +1,32 @@
+# ESP-IDF Build outputs
+build/
+sdkconfig.old
+dependencies.lock
+
+# IDE files
+.vscode/
+*.code-workspace
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+*.log
+
+# Component manager
+managed_components/
+
+# Flash downloads
+flash_project_args
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*~
+/build/

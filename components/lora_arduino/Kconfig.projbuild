@@ -1,0 +1,195 @@
+menu "RadioLib SX1262 (LoRa)"
+
+    config LORA_ARD_GPIO_RANGE_MAX
+        int
+        default 33 if IDF_TARGET_ESP32
+        default 46 if IDF_TARGET_ESP32S2
+        default 48 if IDF_TARGET_ESP32S3
+        default 18 if IDF_TARGET_ESP32C2
+        default 19 if IDF_TARGET_ESP32C3
+        default 30 if IDF_TARGET_ESP32C6
+
+    comment "SPI/Radio Pins"
+
+    config LORA_ARD_MISO_GPIO
+        int "MISO GPIO"
+        range 0 LORA_ARD_GPIO_RANGE_MAX
+        default 19 if IDF_TARGET_ESP32
+        default 37 if IDF_TARGET_ESP32S2
+        default 8 if IDF_TARGET_ESP32S3
+        default 4
+        help
+            Pin used as MISO for the SPI bus.
+
+    config LORA_ARD_SCLK_GPIO
+        int "SCLK GPIO"
+        range 0 LORA_ARD_GPIO_RANGE_MAX
+        default 18 if IDF_TARGET_ESP32
+        default 36 if IDF_TARGET_ESP32S2
+        default 7 if IDF_TARGET_ESP32S3
+        default 5
+        help
+            Pin used as SCLK for the SPI bus.
+
+    config LORA_ARD_MOSI_GPIO
+        int "MOSI GPIO"
+        range 0 LORA_ARD_GPIO_RANGE_MAX
+        default 23 if IDF_TARGET_ESP32
+        default 35 if IDF_TARGET_ESP32S2
+        default 9 if IDF_TARGET_ESP32S3
+        default 6
+        help
+            Pin used as MOSI for the SPI bus.
+
+    config LORA_ARD_NSS_GPIO
+        int "CS/NSS GPIO"
+        range 0 LORA_ARD_GPIO_RANGE_MAX
+        default 15 if IDF_TARGET_ESP32
+        default 34 if IDF_TARGET_ESP32S2
+        default 41 if IDF_TARGET_ESP32S3
+        default 7
+        help
+            SPI chip select (NSS) pin for the radio.
+
+    config LORA_ARD_RST_GPIO
+        int "RESET GPIO"
+        range 0 LORA_ARD_GPIO_RANGE_MAX
+        default 16 if IDF_TARGET_ESP32
+        default 38 if IDF_TARGET_ESP32S2
+        default 42 if IDF_TARGET_ESP32S3
+        default 2
+        help
+            Radio reset pin.
+
+    config LORA_ARD_BUSY_GPIO
+        int "BUSY GPIO"
+        range 0 LORA_ARD_GPIO_RANGE_MAX
+        default 17 if IDF_TARGET_ESP32
+        default 39 if IDF_TARGET_ESP32S2
+        default 40 if IDF_TARGET_ESP32S3
+        default 3
+        help
+            Radio BUSY pin.
+
+    config LORA_ARD_DIO1_GPIO
+        int "DIO1 GPIO (optional)"
+        range -1 LORA_ARD_GPIO_RANGE_MAX
+        default 39 if IDF_TARGET_ESP32S3
+        default -1
+        help
+            Radio DIO1 pin used for IRQ signalling. Set -1 if not connected.
+
+    config LORA_ARD_TXEN_GPIO
+        int "TXEN GPIO (optional)"
+        range -1 LORA_ARD_GPIO_RANGE_MAX
+        default 38 if IDF_TARGET_ESP32S3
+        default -1
+        help
+            RF switch TX enable pin, set -1 if not used.
+
+    config LORA_ARD_RXEN_GPIO
+        int "RXEN GPIO (optional)"
+        range -1 LORA_ARD_GPIO_RANGE_MAX
+        default -1
+        help
+            RF switch RX enable pin, set -1 if not used.
+
+    comment "LoRa Defaults"
+
+    choice LORA_ARD_FREQUENCY
+        prompt "Frequency band"
+        default LORA_ARD_915MHZ
+        help
+            Select the default RF center frequency.
+        config LORA_ARD_433MHZ
+            bool "433 MHz"
+        config LORA_ARD_868MHZ
+            bool "868 MHz"
+        config LORA_ARD_915MHZ
+            bool "915 MHz"
+        config LORA_ARD_OTHER
+            bool "Custom (MHz)"
+    endchoice
+
+    config LORA_ARD_OTHER_FREQ_MHZ
+        depends on LORA_ARD_OTHER
+        int "Custom frequency (MHz)"
+        range 150 960
+        default 915
+
+    choice LORA_ARD_BW
+        prompt "Bandwidth"
+        default LORA_ARD_BW_125
+        help
+            LoRa signal bandwidth.
+        config LORA_ARD_BW_125
+            bool "125 kHz"
+        config LORA_ARD_BW_250
+            bool "250 kHz"
+        config LORA_ARD_BW_500
+            bool "500 kHz"
+    endchoice
+
+    config LORA_ARD_SF
+        int "Spreading factor (5..12)"
+        range 5 12
+        default 7
+
+    choice LORA_ARD_CR
+        prompt "Coding rate"
+        default LORA_ARD_CR_4_5
+        config LORA_ARD_CR_4_5
+            bool "4/5"
+        config LORA_ARD_CR_4_6
+            bool "4/6"
+        config LORA_ARD_CR_4_7
+            bool "4/7"
+        config LORA_ARD_CR_4_8
+            bool "4/8"
+    endchoice
+
+    config LORA_ARD_PUBLIC_SYNC
+        bool "Use public network sync word (0x34)"
+        default y
+
+    config LORA_ARD_TX_POWER_DBM
+        int "TX power (dBm)"
+        range -9 22
+        default 22
+
+    config LORA_ARD_PREAMBLE_LEN
+        int "Preamble length (symbols)"
+        range 6 65535
+        default 8
+
+    config LORA_ARD_USE_TCXO
+        bool "Use TCXO on DIO3"
+        default n
+
+    choice LORA_ARD_TCXO_MV
+        depends on LORA_ARD_USE_TCXO
+        prompt "TCXO voltage"
+        default LORA_ARD_TCXO_3300
+        config LORA_ARD_TCXO_1600
+            bool "1.6 V"
+        config LORA_ARD_TCXO_1700
+            bool "1.7 V"
+        config LORA_ARD_TCXO_1800
+            bool "1.8 V"
+        config LORA_ARD_TCXO_2200
+            bool "2.2 V"
+        config LORA_ARD_TCXO_2400
+            bool "2.4 V"
+        config LORA_ARD_TCXO_2700
+            bool "2.7 V"
+        config LORA_ARD_TCXO_3000
+            bool "3.0 V"
+        config LORA_ARD_TCXO_3300
+            bool "3.3 V"
+    endchoice
+
+    config LORA_ARD_USE_LDO
+        bool "Use LDO regulator (instead of DC-DC)"
+        default n
+
+endmenu
