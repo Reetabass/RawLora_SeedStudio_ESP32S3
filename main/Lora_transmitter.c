@@ -1,8 +1,15 @@
-/* Raw Lora transmission with ESPIDF
-   Set pins using idf.py menuconfig
-   this sx1262 uses tcx0 at 1.8v
-   */
-
+/* 
+ *  Raw Lora transmission with ESPIDF
+ *  Set pins using idf.py menuconfig if using the Seed Studio WIO SX1262 it uses TCX0 at 1.8v so you will have to enable that but refer to datasheet
+ *  Used Radiolib.h as Arduino Component
+ * 
+ *  You can customize payload in the lora_send_task function
+ *  
+ *  
+ * 
+ *
+ * 
+*/
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +24,7 @@
 //name of device
 static const char *TAG = "ESPTransmit";
 
+// Declerations
 void lora_handler();
 void lora_send_task(void *pvParameters);
 
@@ -27,8 +35,8 @@ void app_main(void)
 
     xTaskCreate(lora_send_task, "lora_send", 4096, NULL, 5, NULL);
 
-     while(1) {
-        //delays a task using the num which is tick rate into ms
+    //delays a task using the num which is tick rate into ms this keeps program running
+    while(1) {
         vTaskDelay(10000 / portTICK_PERIOD_MS);
     }
 
@@ -50,8 +58,12 @@ void lora_handler()
 
 }
 
+//sends the payload
 void lora_send_task(void *pvParameters) {
+    
+    //counter to show an uptick of the packet number
     static uint8_t counter = 0;
+    
     while (1) {
             
         uint8_t payload[8] = {

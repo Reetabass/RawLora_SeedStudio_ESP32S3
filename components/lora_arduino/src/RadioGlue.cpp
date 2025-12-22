@@ -1,11 +1,9 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include "esp_log.h"
-
 #include "SX1262.h"
 #include "SX126x.h"
 #include "radio_glue.h"
-
 #include "sdkconfig.h"
 
 // Resolve pin configuration from lora_arduino Kconfig if present; otherwise fall back to legacy CONFIG_* from ra01s.
