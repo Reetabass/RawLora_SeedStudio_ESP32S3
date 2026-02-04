@@ -177,6 +177,11 @@ int radiolib_lora_begin(float freq_mhz,
   if (st != RADIOLIB_ERR_NONE) {
     ESP_LOGE(TAG_RL, "SX1262 begin failed: %d", (int)st);
   } else {
+
+    // Your RadioLib fork uses setCRC(len, initial, polynomial, inverted).
+    // For LoRa: any non-zero len enables CRC; other params are ignored.
+    g_radio->setCRC(1, 0, 0, false);
+
     ESP_LOGI(TAG_RL,
              "SX1262 configured (freq=%.3f MHz bw=%.0f kHz sf=%u cr=%u sync=0x%02X pwr=%d dBm preamble=%u tcxo=%.1fV ldo=%d)",
              freq_mhz, bw_khz, (unsigned)sf, (unsigned)cr, (unsigned)sync_word, (int)power_dbm,
@@ -194,7 +199,7 @@ int radiolib_lora_begin_default(void) {
 #elif defined(CONFIG_LORA_ARD_868MHZ)
   freq_mhz = 868.0f;
 #elif defined(CONFIG_LORA_ARD_915MHZ)
-  freq_mhz = 915.0f;
+  freq_mhz = 904.3f;   ;
 #elif defined(CONFIG_LORA_ARD_OTHER)
   freq_mhz = (float)CONFIG_LORA_ARD_OTHER_FREQ_MHZ;
 #endif
